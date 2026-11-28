@@ -1,0 +1,35 @@
+name: Generate Korean Audio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install gTTS mutagen
+
+      - name: Generate Korean MP3 files
+        run: python generate_audio.py
+
+      - name: Save audio files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          git diff --cached --quiet || git commit -m "Add Korean pronunciation audio"
+          git push
